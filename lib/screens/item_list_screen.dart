@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:provider_shop_edituser/providers/item_provider.dart';
+import '../providers/item_provider.dart';
 import 'package:provider_shop_edituser/providers/user_profile_provider.dart';
 import 'package:provider_shop_edituser/screens/edit_item_screen.dart';
 import 'package:provider_shop_edituser/screens/edit_username_screen.dart';
@@ -18,29 +18,37 @@ class ItemListScreen extends StatelessWidget {
             return Text('รายการสินค้า (ผู้ใช้: ${userProfileProvider})');
           },
         ),
+      actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            tooltip: 'แก้ไขชื่อผู้ใช้',
+            onPressed: () {
+              Navigator.of(context).pushNamed(UsernameEditScreen.routeName);
+            },
+          ),
+        ],
       ),
-      
       body: Consumer<ItemProvider>(
         builder: (context, itemProvider, child) {
           return ListView.builder(
             itemCount: itemProvider.items.length,
-            itemBuilder: (context, ind) {
-              final item = itemProvider.items[ind];
+            itemBuilder: (context, index) {
+              final item = itemProvider.items[index];
               return ListTile(
-                title: Text('${item.name}'),
-                subtitle: Text('${item.description}'),
-                trailing: Text('${item.price}'),
+                title: Text(item.name),
+                subtitle: Text(item.description),
+                trailing: Text('${item.price.toStringAsFixed(2)} บาท'),
                 onTap: () {
                   Navigator.of(context).pushNamed(
                     EditItemScreen.routeName,
-                    arguments: item.id
+                    arguments: item.id,
                   );
                 },
               );
             },
           );
         },
-      ),
+      )
     );
   }
 }

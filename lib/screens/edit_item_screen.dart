@@ -39,7 +39,7 @@ class _EditItemScreenState extends State<EditItemScreen> {
 
   @override
   void dispose() {
-    // คืนทรัพยากร controller เมื่อวิดเจ็ตถูกทำลาย
+  
     _nameController.dispose();
     _descController.dispose();
     _priceController.dispose();
@@ -47,13 +47,9 @@ class _EditItemScreenState extends State<EditItemScreen> {
   }
 
   void _saveForm() {
-    final isValid = _formKey.currentState!.validate();
-    if (!isValid) {
-      return;
-    }
+    if (!_formKey.currentState!.validate()) return;
     _formKey.currentState!.save();
 
-    // ใช้ context.read เพื่อเรียกเมธอดจาก Provider
     context.read<ItemProvider>().updateItem(_itemId, _editedItem);
     Navigator.of(context).pop();
   }
@@ -80,16 +76,14 @@ class _EditItemScreenState extends State<EditItemScreen> {
                 controller: _nameController,
                 decoration: const InputDecoration(labelText: 'ชื่อสินค้า'),
                 textInputAction: TextInputAction.next,
-                validator: (value) {
-                  if (value!.isEmpty) return 'กรุณาป้อนชื่อสินค้า';
-                  return null;
-                },
+                validator: (value) => value!.isEmpty ? 'กรุณาป้อนชื่อสินค้า' : null,
                 onSaved: (value) {
                   _editedItem = Item(
-                      id: _editedItem.id,
-                      name: value!,
-                      description: _editedItem.description,
-                      price: _editedItem.price);
+                    id: _editedItem.id,
+                    name: value!,
+                    description: _editedItem.description,
+                    price: _editedItem.price,
+                  );
                 },
               ),
               TextFormField(

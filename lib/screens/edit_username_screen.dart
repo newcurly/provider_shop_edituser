@@ -10,63 +10,43 @@ class UsernameEditScreen extends StatefulWidget {
 }
 
 class _UsernameEditScreenState extends State<UsernameEditScreen> {
-  late final TextEditingController _username;
-  final _formKey = GlobalKey<FormState>();
+  final TextEditingController _usernameController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _username = TextEditingController(
-      text: context.read<UserProfileProvider>().username,
-    );
+    final userProvider = context.read<UserProfileProvider>();
+    _usernameController.text = userProvider.username;
   }
 
   @override
   void dispose() {
-    _username.dispose();
+    _usernameController.dispose();
     super.dispose();
   }
 
-  void _saveForm() {
-    final isValid = _formKey.currentState!.validate();
-    if (!isValid) {
-      return;
+  void _saveUsername() {
+    final newName = _usernameController.text.trim();
+    if (newName.isNotEmpty) {
+      context.read<UserProfileProvider>().changeUsername(newName);
+      Navigator.of(context).pop();
     }
-    
-    context.read<UserProfileProvider>().changeUsername(_username.text);
-    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('เปลี่ยนชื่อผู้ใช้')),
+      appBar: AppBar(
+        title: const Text('Edit Username'),
+        actions: [
+          IconButton(icon: const Icon(Icons.save), onPressed: _saveUsername),
+        ],
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              TextFormField(
-                controller: _username,
-                decoration: const InputDecoration(labelText: 'ชื่อผู้ใช้ใหม่'),
-                validator: (value) {
-                  if (value!.isEmpty) return 'กรุณาป้อนชื่อผู้ใช้';
-                  return null;
-                },
-                onFieldSubmitted: (_) => _saveForm(),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.save),
-                  label: const Text('บันทึก'),
-                  onPressed: _saveForm,
-                ),
-              ),
-            ],
-          ),
+        padding: const EdgeInsets.all(16.0),
+        child: TextField(
+          controller: _usernameController,
+          decoration: const InputDecoration(labelText: 'New Username'),
         ),
       ),
     );
